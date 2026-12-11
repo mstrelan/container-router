@@ -1,36 +1,22 @@
 "use strict";
 
-// Rules come from managed storage (see README), as:
-//   { "rules": [{ "container": "Name", "match": [...],
-//                 "rewrite": [{ "from": "...", "to": "..." }] }] }
-// Every pattern is a case-insensitive regular expression tested against the
-// full URL.
-//   match:   URLs that always open in this container. Other URLs stay in
-//            whatever container their tab is in.
-//   rewrite: requests in this container whose URL matches `from` are
-//            redirected to url.replace(from, to).
+// Rules come from storage.sync (see rules.js), edited on the options page.
 
 const moving = new Set();
 let rules = [];
 // cookieStoreId -> container name.
 let containers = new Map();
 
-const compile = (list = []) => list.map((s) => new RegExp(s, "i"));
-const any = (list, url) => list.some((re) => re.test(url));
-
 async function loadRules() {
-  let config = {};
-  try {
-    config = await browser.storage.managed.get("rules");
-  } catch (e) {
-    console.warn("No managed config found, so no rules apply:", e.message);
-  }
-  rules = (config.rules ?? []).map((r) => ({
-    container: r.container,
-    match: compile(r.match),
-    rewrite: (r.rewrite ?? []).map(({ from, to }) => ({ from: new RegExp(from, "i"), to })),
-  }));
+  const { rules: raw = [] } = await browser.storage.sync.get("rules");
+  const compiled = compileRules(raw);
+  for (const e of compiled.errors) console.warn("Skipped:", e);
+  rules = compiled.rules;
 }
+
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && "rules" in changes) loadRules();
+});
 
 async function loadContainers() {
   const all = await browser.contextualIdentities.query({});
@@ -51,7 +37,7 @@ function containerId(name) {
 
 // Container the URL should be in, or undefined to leave the tab alone.
 function target(url) {
-  for (const r of rules) if (any(r.match, url)) return containerId(r.container);
+  for (const r of rules) if (ruleMatches(r, url)) return containerId(r.container);
   return undefined;
 }
 

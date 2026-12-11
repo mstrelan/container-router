@@ -1,22 +1,20 @@
 {
-  "name": "container-router@mstrelan.github.io",
-  "description": "Container Router rules",
-  "type": "storage",
-  "data": {
-    "rules": [
-      {
-        "container": "Work",
-        "match": [
-          "^https://github\\.com/(?:orgs/)?example-org(?:[/?#]|$)",
-          "^https://teams\\.cloud\\.microsoft/.*[?&]tenantId=00000000-0000-0000-0000-000000000000"
-        ],
-        "rewrite": [
-          {
-            "from": "^(https://login\\.microsoft(?:online)?\\.com)/(?:common|organizations)/",
-            "to": "$1/00000000-0000-0000-0000-000000000000/"
-          }
-        ]
-      }
-    ]
-  }
+  "rules": [
+    {
+      "container": "Work",
+      "hosts": [
+        "example-org.atlassian.net"
+      ],
+      "match": [
+        "^https://github\\.com/(?:orgs/)?example-org(?:[/?#]|$)",
+        "^https://teams\\.cloud\\.microsoft/.*[?&]tenantId=00000000-0000-0000-0000-000000000000"
+      ],
+      "rewrite": [
+        {
+          "from": "^(https://login\\.microsoft(?:online)?\\.com)/(?:common|organizations)/",
+          "to": "$1/00000000-0000-0000-0000-000000000000/"
+        }
+      ]
+    }
+  ]
 }
