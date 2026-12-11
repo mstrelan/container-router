@@ -1,0 +1,30 @@
+{
+  "manifest_version": 2,
+  "name": "Container Router",
+  "version": "1.0.0",
+  "description": "Opens chosen URLs in specific Firefox containers.",
+  "permissions": [
+    "contextualIdentities",
+    "cookies",
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "container-router@mstrelan.github.io",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}
