@@ -1,8 +1,6 @@
 # Container Router
 
 Firefox extension that opens chosen URLs in specific Firefox containers.
-Rules live outside the add-on, in Firefox managed storage, so changing them
-needs no new release.
 
 It uses Firefox's built-in containers, which installing it turns on. Manage
 them at `about:preferences#containers`;
@@ -12,27 +10,34 @@ a site a rule here covers, or the two add-ons will fight over the tab.
 
 ## Configure
 
-Copy `config.example.json` to
-`~/.mozilla/managed-storage/container-router@mstrelan.github.io.json`
-(the file name and its `name` field must be the add-on ID) and edit `data.rules`.
-Firefox reads it when the add-on starts: after a change, disable and re-enable
-Container Router in `about:addons`, or restart Firefox.
+Open `about:addons` → Container Router → **Options**, edit the rules (JSON) and
+press **Save** (or Ctrl+S). Changes apply straight away. Rules are kept in
+Firefox's sync storage, so Firefox Sync copies them to your other devices if
+you sync add-ons.
 
-Each rule names a container (by its name in Firefox) and lists
-case-insensitive regular expressions, tested against the full URL:
+Each rule names a container (by its name in Firefox) and lists:
 
-- `match`: URLs that always open in this container. URLs that match no rule
-  stay in whatever container their tab is in.
+- `hosts`: host names whose URLs always open in this container.
+  `*.example.com` covers `example.com` and all its subdomains; a plain host
+  matches only itself. Case doesn't matter.
+- `match`: case-insensitive regular expressions, tested against the full URL,
+  for URLs that always open in this container. Use these when the host alone
+  isn't enough, such as one organization on GitHub. Backslashes are doubled,
+  as JSON requires (`github\\.com`).
 - `rewrite`: `{ "from", "to" }` pairs; a page or frame request in this
-  container matching `from` is redirected to `url.replace(from, to)`
-  (`$1` etc. work).
+  container matching the regular expression `from` is redirected to
+  `url.replace(from, to)` (`$1` etc. work).
 
-The example has one rule for a "Work" container: the example-org GitHub
-organization and its Teams tenant open in Work, and Microsoft sign-ins in Work
-go straight to the organization's Entra tenant.
+URLs that match no rule stay in whatever container their tab is in. All three
+lists are optional.
 
-`config.json` (gitignored) is a place to keep your own copy; symlink or copy it
-to the path above.
+Saving refuses invalid JSON and invalid regular expressions and says what is
+wrong, and warns when a rule names a container that doesn't exist.
+
+[`config.example.json`](config.example.json) can be pasted in as a start. Its
+one rule, for a "Work" container, opens the example-org Jira site, its GitHub
+organization and its Teams tenant in Work, and sends Microsoft sign-ins in Work
+straight to the organization's Entra tenant.
 
 The add-on asks for access to all sites because the rules can name any site.
 
@@ -44,7 +49,7 @@ Load it temporarily: `about:debugging#/runtime/this-firefox` →
 ## Release
 
 1. Bump `version` in `manifest.json`.
-2. `zip -j container-router.zip manifest.json background.js`
+2. `zip -j container-router.zip manifest.json background.js rules.js options.html options.js`
 3. Upload at <https://addons.mozilla.org/developers/> as a new version of
    Container Router (the first release is submitted as a new add-on). For an
    unlisted ("On your own") version, download the signed `.xpi` and install it

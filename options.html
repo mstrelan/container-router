@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Container Router rules</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: menu;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 24em;
+        font: 0.9rem monospace;
+        tab-size: 2;
+      }
+      #status {
+        white-space: pre-line;
+      }
+      #status.error {
+        color: #d70022;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      Rules, as JSON. Each one names a container and lists the
+      <code>hosts</code> (<code>*.example.com</code> includes subdomains) and
+      <code>match</code> regular expressions whose URLs open in it, plus any
+      <code>rewrite</code> redirects for requests in it. See the README for
+      details.
+    </p>
+    <textarea id="rules" spellcheck="false" aria-label="Rules"></textarea>
+    <p>
+      <button id="save">Save</button>
+      <output id="status" for="rules" aria-live="polite"></output>
+    </p>
+    <script src="rules.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
